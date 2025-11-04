@@ -1,0 +1,46 @@
+.page--page {
+    color: #333;
+    
+    .breadcrumbs, .page-heading {
+        display: none;
+    }
+
+    .paragraph-wrapper {
+        margin-top: 40px;
+    }
+
+    .w-layout-blockcontainer {
+        max-width: 940px;
+        margin-left: auto;
+        margin-right: auto;
+        display: block;
+    }
+
+    .heading {
+        font-weight: 400;
+    }
+
+    .paragraph {
+        text-transform: none;
+        font-family: $secondary_font_family;
+        font-size: 16px;
+    }
+}
+
+.page-heading {
+    font-family: $heading_font_family;
+    margin-top: 10px;
+    font-size: 32px;
+    line-height: 36px;
+    margin-bottom: 40px;
+    font-weight: 400;
+}
+
+.breadcrumbs, ol.breadcrumbs, .body:not(.home) .page-heading {
+    text-align: center;
+    padding: 0;
+}
+
+.new-customer-fact-list {
+    padding-left: 0;
+}

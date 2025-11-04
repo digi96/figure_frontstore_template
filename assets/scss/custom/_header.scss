@@ -1,0 +1,450 @@
+
+@media only screen and (min-width: 801px) {
+    .header {
+        background-color: #fff;
+    }
+
+    .header--container {
+        padding: 20px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background-color: #fff;
+    }
+
+    .header-logo--wrap {
+        padding: 0;
+    }
+
+    .header-logo {
+        max-width: unset;
+        padding: 0;
+
+        .header-logo-text {
+            font-size: 18px;
+            font-weight: 400;
+            color: #000;
+            font-family: $heading_font_family;
+            letter-spacing: .25px;
+        }
+
+        .header-logo-image-container {
+            width: auto;
+        }
+
+        .header-logo-image {
+            width: 40px;
+        }
+
+        .logo-wrap {
+            display: block;
+            padding: 0;
+            margin: 0;
+        }
+
+        .logo-and-toggle {
+            width: 100% !important;
+            display: block;
+        }
+
+        .header-logo__link {
+            display: flex;
+            align-items: center;
+        }
+    }
+
+    .right_header_container {
+        display: block;
+
+        .navPages-container {
+            position: unset;
+            display: inline-block;
+            border: 0;
+        }
+
+        & > .navUser {
+            display: inline-block;
+            vertical-align: middle;
+            width: auto;
+            padding: 0;
+        }
+
+        .navPages-mega {
+            .navPages-item {
+                background-color: transparent;
+
+                &:last-child {
+                    position: relative;
+                }
+            }
+
+            .navPages-action {
+                padding: 0;
+                padding: 5px 30px 5px 20px;
+                color: #222;
+                font-family: $heading_font_family;
+                font-size: 14px;
+                line-height: 20px;
+                letter-spacing: .25px;
+                font-weight: normal;
+
+                &.has-subMenu {
+                    position: relative;
+                }
+
+                .navPages-action-moreIcon {
+                    position: absolute;
+                    top: -2px;
+                    bottom: 0;
+                    right: -4px;
+                    display: block;
+                    margin: auto 20px auto auto;
+                    width: 10px;
+                    height: 14px;
+
+                    &::before {
+                        content: "";
+                        font-family: webflow-icons !important;
+                        display: block;
+                        width: 15px;
+                        height: 14px;
+                        font-style: normal;
+                        font-weight: normal;
+                        line-height: 1;
+                        color: #222;
+                    }
+                }
+            }
+            
+        }
+
+        .navPages {
+            height: auto;
+
+            li:hover {
+                .navPages-action {
+                    color: #222;
+                }
+            }
+        }
+
+        .navUser-item--cart {
+            padding: 0 !important;
+
+            .icon {
+                display: block;
+                width: 30px;
+                height: 30px;
+                color: #333;
+                margin: 0;
+                margin-left: 10px;
+                margin-right: 5px;
+
+                svg {
+                    margin: 0;
+                    padding: 0;
+                    width: 30px;
+                    height: 27px;
+                }
+            }
+
+            .navUser-action {
+                padding: 0;
+                color: #222;
+                font-family: $heading_font_family;
+                font-size: 14px;
+                line-height: 20px;
+                letter-spacing: .25px;
+                font-weight: normal;
+            }
+
+            [data-cart-preview] {
+                display: flex;
+                align-items: center;
+            }
+        }
+
+        .navPages li.navPages-item:hover > .navPages-action:before {
+            display: none !important;
+        }
+
+        .navPages-item.hover {
+            position: unset;
+            background-color: transparent;
+
+            .navPage-subMenu {
+                width: auto !important;
+                background-color: #fff;
+                border-radius: 12px;
+                display: block;
+                padding: 10px 0 !important;
+                min-width: 140px;
+
+                .navPage-subMenu-action {
+                    font-size: 14px;
+                    line-height: 20px;
+                    padding: 5px 20px;
+                    font-family: $heading_font_family;
+                    text-align: center;
+                    width: 100%;
+                    color: #222;
+
+                    &:hover {
+                        background-color: #ffc83c;
+                        background-clip: border-box;
+                        border-radius: 9px;
+                        padding-top: 5px;
+                    }
+
+                    &::before {
+                        display: none;
+                    }
+                }
+
+                .navPage-subMenu-item {
+                    &:hover {
+                        background-color: transparent;
+                    }
+                }
+            }
+            
+            &.navPages-item--content-first {
+                .navPage-subMenu {
+                    margin-left: -25%;
+                }
+            }
+        }
+    }
+}
+
+@media (max-width: 800px) {
+    .header {
+        height: 49px !important;
+    }
+
+    .header--container {
+        padding: 0 10px;
+        // z-index: 52;
+        // position: relative;
+        width: calc(100% - 48px);
+    }
+
+    .header-logo {
+        display: flex;
+        margin: 0;
+        padding: 0;
+        align-items: center;
+        height: 48px;
+        justify-content: flex-start;
+
+        .header-logo-text {
+            font-size: 18px;
+            font-weight: 400;
+            color: #000;
+            font-family: $heading_font_family;
+            letter-spacing: .25px;
+        }
+
+        .header-logo-image-container {
+            width: auto;
+            height: 40px;
+        }
+
+        .header-logo-image {
+            width: 40px;
+        }
+
+        .logo-wrap {
+            display: block;
+            padding: 0;
+            margin: 0;
+        }
+
+        .logo-and-toggle {
+            width: auto !important;
+            display: block;
+        }
+
+        .header-logo__link {
+            display: flex;
+            align-items: center;
+        }
+    }
+
+    .navUser-item--cart {
+        padding: 0 !important;
+
+        .icon {
+            display: block;
+            width: 30px;
+            height: 30px;
+            color: #333;
+            margin: 0;
+            margin-left: 10px;
+            margin-right: 5px;
+
+            svg {
+                margin: 0;
+                padding: 0;
+                width: 30px;
+                height: 27px;
+            }
+        }
+
+        .navUser-action {
+            padding: 0;
+            color: #222;
+            font-family: $heading_font_family;
+            font-size: 14px;
+            line-height: 20px;
+            letter-spacing: .25px;
+            font-weight: normal;
+        }
+
+        [data-cart-preview] {
+            display: flex;
+            align-items: center;
+        }
+    }
+
+    .navUser {
+        right: 48px;
+
+        .navUser-section {
+            margin: 0;
+        }
+    }
+
+    .header {
+        .mobileMenu-toggle {
+            position: absolute;
+            top: 0;
+            right: 0;
+            padding: 12px;
+            left: auto;
+            width: 42px;
+            z-index: 51;
+
+            &.is-open {
+                background-color: #fff;
+            }
+
+            // &::before {
+            //     content: "";
+            //     display: block;
+            //     width: 24px;
+            //     height: 24px;
+            //     speak: none;
+            //     font-variant: normal;
+            //     text-transform: none;
+            //     -webkit-font-smoothing: antialiased;
+            //     -moz-osx-font-smoothing: grayscale;
+            //     font-style: normal;
+            //     font-weight: normal;
+            //     line-height: 1;
+            //     font-family: webflow-icons !important;
+            // }
+
+            // .mobileMenu-toggleIcon {
+            //     display: none;
+            // }
+        }
+
+        .mobileMenu-toggle .mobileMenu-toggleIcon, .mobileMenu-toggle .mobileMenu-toggleIcon::before, .mobileMenu-toggle .mobileMenu-toggleIcon::after {
+            width: 18px;
+        }
+
+        .mobileMenu-toggle .mobileMenu-toggleIcon::before {
+            top: -0.4rem;
+        }
+
+        .mobileMenu-toggle .mobileMenu-toggleIcon::after {
+            bottom: -0.4rem;
+        }
+
+        .mobileMenu-toggle.is-open .mobileMenu-toggleIcon::before {
+            top: 0;
+            width: 20px;
+        }
+
+        .mobileMenu-toggle.is-open .mobileMenu-toggleIcon::after {
+            bottom: 0;
+            width: 20px;
+        }
+    }
+
+    .navPages-container.is-open {
+        z-index: 51;
+    }
+
+    .navPages-list:not(.navPages-list-depth-max) .navPages-action.has-subMenu {
+        .icon {
+            display: flex;
+            align-items: center;
+        }
+    }
+
+    .navPages-action {
+        padding: 0;
+        padding: 5px 30px 5px 20px;
+        color: #222;
+        font-family: $heading_font_family;
+        font-size: 14px;
+        line-height: 20px;
+        letter-spacing: .25px;
+        font-weight: normal;
+
+        &.has-subMenu {
+            position: relative;
+        }
+
+        .navPages-action-moreIcon {
+            position: absolute;
+            top: -2px;
+            bottom: 0;
+            right: -4px;
+            display: block;
+            margin: auto 20px auto auto;
+            width: 10px;
+            height: 14px;
+
+            &::before {
+                content: "";
+                font-family: 'webflow-icons' !important;
+                display: block;
+                width: 15px;
+                height: 14px;
+                font-style: normal;
+                font-weight: normal;
+                line-height: 1;
+                color: #222;
+            }
+        }
+    }
+
+    .navPages-mainNav {
+        & > .navPages-item--content-first {
+            border-top: 0;
+        }
+
+        .navPages-action {
+            padding: 10px 30px 10px 20px;
+        }
+    }
+
+    .header-logo--wrap {
+        width: 160px;
+    }
+
+    .header {
+        &.is-open {
+            .header--container {
+                height: 100% !important;
+            }
+
+            .navPages-mainNav {
+                padding-left: 0;
+            }
+        }
+    }
+}

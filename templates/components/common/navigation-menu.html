@@ -1,0 +1,58 @@
+<span class="mobile-closeNav">
+    <i class="icon" aria-hidden="true">
+        <svg><use xlink:href="#icon-close-large" /></svg>
+    </i>
+    close
+</span>
+<nav class="navPages">
+    <ul class="navPages-list navPages-mega navPages-mainNav">
+        {{#comment}}
+        {{#each categories}}
+            <li class="navPages-item">
+                {{> components/common/navigation-list}}
+            </li>
+        {{/each}}
+        {{/comment}}
+        {{#if theme_settings.show_content_navigation}}
+            {{#each pages}}
+                <li class="navPages-item{{#if @index '===' 0}} navPages-item--content-first{{/if}}">
+                    {{#if ../theme_settings.navigation_design '===' 'simple'}}
+                        {{> components/common/navigation-list-alternate}}
+                    {{/if}}
+                    {{#if ../theme_settings.navigation_design '===' 'mega'}}
+                        {{> components/common/navigation-list}}
+                    {{/if}}
+                </li>
+             {{/each}}
+        {{/if}}
+    </ul>
+    <ul class="navPages-list navPages-list--user">
+        {{#and settings.phone_number theme_settings.header-phone}}
+            <li class="navPages-item">
+                <a class="navPages-action navUser-action--phone" href="tel:{{settings.phone_number}}"><i class="fa fa-phone" aria-hidden="true"></i>&nbsp;{{settings.phone_number}}</a>
+            </li>
+        {{/and}}
+        {{#if settings.gift_certificates_enabled}}
+            <li class="navPages-item">
+                <a class="navPages-action" href="{{urls.gift_certificate.purchase}}">{{lang 'common.gift_cert'}}</a>
+            </li>
+        {{/if}}
+        {{#if customer.store_credit.value '>' 0}}
+            <li class="navPages-item">
+                <a class="navPages-action navPages-action--storeCredit">
+                    {{lang 'common.store_credit_overview' credit=customer.store_credit.formatted}}
+                </a>
+            </li>
+        {{/if}}
+        {{#if theme_settings.product_list_display_mode '==' 'list'}}
+            <li class="navPages-item">
+                <a class="navPages-action navPages-action--compare" href="{{urls.compare}}" data-compare-nav>{{lang 'common.compare'}} <span class="countPill countPill--positive countPill--alt"></span></a>
+            </li>
+        {{/if}}
+        {{#if theme_settings.social_icon_placement_top}}
+            <li class="navPages-item">
+                {{> components/common/social-links}}
+            </li>
+        {{/if}}
+    </ul>
+</nav>
