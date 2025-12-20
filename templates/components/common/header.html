@@ -1,4 +1,5 @@
 <header class="header" role="banner">
+    
     <div class="header--container">
         <div class="header-logo--wrap">
             <div class="header-logo{{#if theme_settings.logo_size '===' 'original'}} logo-full-size-desktop{{/if}}{{#if theme_settings.logo_size_mobile '===' 'original'}} logo-full-size-mobile{{/if}}">
@@ -45,7 +46,12 @@
     <a href="#" class="mobileMenu-toggle" data-mobile-menu-toggle="menu">
         <span class="mobileMenu-toggleIcon"></span>
     </a>
+{{#if banners.top}}
+    {{{banners.top}}}
+{{/if}}
 </header>
+
+
 {{#unless page_type '===' 'default'}}
 
 {{#if banners.top}}
@@ -59,6 +65,8 @@
     {{/each}}
 </div>
 {{/if}}
+
+
 
 {{/unless}}
 

@@ -981,6 +981,13 @@ footer a:hover{
     background-color: #fff;
     color: $baseText-color;
 }
+
+.banners.banners--top {
+  position: relative;
+  z-index: 10000;
+}
+
+
 .promo-box-row ul{
     display: flex;
     justify-content: space-between;

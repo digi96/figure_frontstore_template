@@ -7,6 +7,7 @@ import ShippingEstimator from './cart/shipping-estimator';
 import { defaultModal, ModalEvents } from './global/modal';
 import swal from './global/sweet-alert';
 import CartItemDetails from './common/cart-item-details';
+import initFeeGuard from '../custom/fee-guard';
 
 export default class Cart extends PageManager {
     onReady() {
@@ -20,6 +21,10 @@ export default class Cart extends PageManager {
             .hide(); // TODO: temporary until roper pulls in his cart components
         this.$activeCartItemId = null;
         this.$activeCartItemBtnAction = null;
+        this.feeGuard = initFeeGuard({
+            cartContentSelector: '[data-cart-content]',
+            onCartChanged: (remove) => this.refreshContent(remove),
+        });
 
         this.setApplePaySupport();
         this.bindEvents();
