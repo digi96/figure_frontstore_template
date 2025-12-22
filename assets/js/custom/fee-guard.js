@@ -15,6 +15,9 @@ const MUTATION_DEBOUNCE_MS = 250;
 const feeLineItemIds = new Set();
 const LOG_PREFIX = '[FeeGuard]';
 
+// Track if global sync is in progress to prevent duplicate runs
+let globalSyncInProgress = false;
+
 const log = (...args) => {
   if (DEBUG_FEE_GUARD) {
     console.log(LOG_PREFIX, ...args);
@@ -70,27 +73,19 @@ export function getAllLineItems(cart) {
 }
 
 /**
- * Determines if any main product line item has populated customization options.
+ * Returns total quantity of main items with customization.
  * @param {Object|null} cart
- * @returns {boolean}
+ * @returns {number}
  */
-export function needsFee(cart) {
-  let result = false;
+export function getCustomizationQuantity(cart) {
   const lineItems = getAllLineItems(cart);
-  lineItems.forEach((item) => {
-    log('Inspecting line item', {
-      id: item.id,
-      productId: item.productId,
-      options: item.options,
-    });
-  });
 
-  result = lineItems.some((item) => {
+  return lineItems.reduce((total, item) => {
     if (item.productId !== MAIN_PRODUCT_ID || !Array.isArray(item.options)) {
-      return false;
+      return total;
     }
 
-    return item.options.some((option) => {
+    const hasCustomization = item.options.some((option) => {
       if (!option || !option.name) {
         return false;
       }
@@ -102,10 +97,36 @@ export function needsFee(cart) {
       const value = typeof option.value === 'string' ? option.value.trim() : '';
       return value.length > 0;
     });
+
+    if (!hasCustomization) {
+      return total;
+    }
+
+    const qty = Number.isFinite(item.quantity)
+      ? item.quantity
+      : parseInt(item.quantity, 10);
+    return total + (Number.isFinite(qty) ? qty : 0);
+  }, 0);
+}
+
+/**
+ * Determines if any main product line item has populated customization options.
+ * @param {Object|null} cart
+ * @returns {boolean}
+ */
+export function needsFee(cart) {
+  const lineItems = getAllLineItems(cart);
+  lineItems.forEach((item) => {
+    log('Inspecting line item', {
+      id: item.id,
+      productId: item.productId,
+      options: item.options,
+    });
   });
 
-  log('needsFee evaluation', result);
-  return result;
+  const quantity = getCustomizationQuantity(cart);
+  log('needsFee evaluation', quantity > 0);
+  return quantity > 0;
 }
 
 /**
@@ -214,22 +235,50 @@ export async function ensureFeeIntegrity(cart, helpers = {}) {
   const {
     addFeeItem = () => Promise.resolve(),
     removeFeeItems = () => Promise.resolve(),
+    updateFeeItem = () => Promise.resolve(),
   } = helpers;
-  const feeRequired = needsFee(cart);
-  const feePresent = feeExists(cart);
+  const desiredQuantity = getCustomizationQuantity(cart);
+  const feeItems = getAllLineItems(cart).filter(
+    (item) => item.productId === FEE_PRODUCT_ID
+  );
+  const feePresent = feeItems.length > 0;
 
-  log('Integrity check', { feeRequired, feePresent });
+  log('Integrity check', { desiredQuantity, feePresent });
 
-  if (feeRequired && !feePresent) {
-    log('Attempting to add fee item');
-    await addFeeItem(cart);
-    return true;
-  }
-
-  if (!feeRequired && feePresent) {
+  if (desiredQuantity <= 0 && feePresent) {
     log('Attempting to remove fee item(s)');
     await removeFeeItems(cart);
     return true;
+  }
+
+  if (desiredQuantity > 0 && !feePresent) {
+    log('Attempting to add fee item');
+    await addFeeItem(cart, desiredQuantity);
+    return true;
+  }
+
+  if (desiredQuantity > 0 && feePresent) {
+    const [primaryFee, ...extraFees] = feeItems;
+    let mutated = false;
+
+    if (extraFees.length) {
+      const extraIds = extraFees.map((item) => item.id);
+      log('Removing extra fee items', extraIds);
+      await removeFeeItems(cart, extraIds);
+      mutated = true;
+    }
+
+    if (primaryFee && primaryFee.quantity !== desiredQuantity) {
+      log('Updating fee quantity', {
+        lineItemId: primaryFee.id,
+        from: primaryFee.quantity,
+        to: desiredQuantity,
+      });
+      await updateFeeItem(cart, primaryFee.id, desiredQuantity);
+      mutated = true;
+    }
+
+    return mutated;
   }
 
   return false;
@@ -329,7 +378,7 @@ export default function initFeeGuard(options = {}) {
     mutationInFlight = true;
     try {
       const mutated = await ensureFeeIntegrity(cart, {
-        addFeeItem: async (activeCart) => {
+        addFeeItem: async (activeCart, quantity) => {
           await fetch(`/api/storefront/carts/${activeCart.id}/items`, {
             method: 'POST',
             credentials: 'same-origin',
@@ -341,7 +390,7 @@ export default function initFeeGuard(options = {}) {
               line_items: [
                 {
                   product_id: FEE_PRODUCT_ID,
-                  quantity: 1,
+                  quantity,
                 },
               ],
             }),
@@ -353,13 +402,15 @@ export default function initFeeGuard(options = {}) {
             window.location.reload();
           }
         },
-        removeFeeItems: async (activeCart) => {
+        removeFeeItems: async (activeCart, lineItemIds = null) => {
           const feeItems = getAllLineItems(activeCart).filter(
             (item) => item.productId === FEE_PRODUCT_ID
           );
-          const lineItemIds = feeItems.map((item) => item.id);
+          const targetIds = Array.isArray(lineItemIds)
+            ? lineItemIds
+            : feeItems.map((item) => item.id);
 
-          if (!lineItemIds.length) {
+          if (!targetIds.length) {
             return;
           }
 
@@ -371,12 +422,37 @@ export default function initFeeGuard(options = {}) {
               'Content-Type': 'application/json',
             },
             body: JSON.stringify({
-              line_item_ids: lineItemIds,
+              line_item_ids: targetIds,
             }),
           });
 
           if (onCartChanged) {
             onCartChanged(true);
+          } else {
+            window.location.reload();
+          }
+        },
+        updateFeeItem: async (activeCart, lineItemId, quantity) => {
+          await fetch(
+            `/api/storefront/carts/${activeCart.id}/items/${lineItemId}`,
+            {
+              method: 'PUT',
+              credentials: 'same-origin',
+              headers: {
+                Accept: 'application/json',
+                'Content-Type': 'application/json',
+              },
+              body: JSON.stringify({
+                lineItem: {
+                  productId: FEE_PRODUCT_ID,
+                  quantity,
+                },
+              }),
+            }
+          );
+
+          if (onCartChanged) {
+            onCartChanged();
           } else {
             window.location.reload();
           }
@@ -410,4 +486,137 @@ export default function initFeeGuard(options = {}) {
       observer.disconnect();
     },
   };
+}
+
+/**
+ * Global fee sync - ensures fee integrity on any page.
+ * Call this on page load to ensure fee is in cart before checkout.
+ * Does not reload the page - just silently ensures cart has correct fee.
+ * @returns {Promise<boolean>} True if cart was modified
+ */
+export async function syncFeeGlobally() {
+  if (globalSyncInProgress) {
+    log('Global sync already in progress, skipping');
+    return false;
+  }
+
+  globalSyncInProgress = true;
+  log('Running global fee sync');
+
+  try {
+    const cart = await getActiveCart();
+
+    if (!cart) {
+      log('No active cart found');
+      globalSyncInProgress = false;
+      return false;
+    }
+
+    const desiredQuantity = getCustomizationQuantity(cart);
+    const feeItems = getAllLineItems(cart).filter(
+      (item) => item.productId === FEE_PRODUCT_ID
+    );
+    const feePresent = feeItems.length > 0;
+    const currentFeeQty = feePresent
+      ? feeItems.reduce((sum, item) => sum + item.quantity, 0)
+      : 0;
+
+    log('Global sync check', { desiredQuantity, feePresent, currentFeeQty });
+
+    // Case 1: Need fee but none exists - add it
+    if (desiredQuantity > 0 && !feePresent) {
+      log('Global sync: Adding missing fee item');
+      await fetch(`/api/storefront/carts/${cart.id}/items`, {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          line_items: [
+            {
+              product_id: FEE_PRODUCT_ID,
+              quantity: desiredQuantity,
+            },
+          ],
+        }),
+      });
+      globalSyncInProgress = false;
+      return true;
+    }
+
+    // Case 2: Have fee but shouldn't - remove it
+    if (desiredQuantity <= 0 && feePresent) {
+      log('Global sync: Removing unnecessary fee item(s)');
+      const targetIds = feeItems.map((item) => item.id);
+      for (const itemId of targetIds) {
+        await fetch(`/api/storefront/carts/${cart.id}/items/${itemId}`, {
+          method: 'DELETE',
+          credentials: 'same-origin',
+          headers: {
+            Accept: 'application/json',
+          },
+        });
+      }
+      globalSyncInProgress = false;
+      return true;
+    }
+
+    // Case 3: Have fee but wrong quantity - update it
+    if (desiredQuantity > 0 && feePresent) {
+      const [primaryFee, ...extraFees] = feeItems;
+
+      // Remove extra fee items if any
+      if (extraFees.length > 0) {
+        log('Global sync: Removing extra fee items');
+        for (const item of extraFees) {
+          await fetch(`/api/storefront/carts/${cart.id}/items/${item.id}`, {
+            method: 'DELETE',
+            credentials: 'same-origin',
+            headers: {
+              Accept: 'application/json',
+            },
+          });
+        }
+      }
+
+      // Update quantity if needed
+      if (primaryFee && primaryFee.quantity !== desiredQuantity) {
+        log('Global sync: Updating fee quantity', {
+          from: primaryFee.quantity,
+          to: desiredQuantity,
+        });
+        await fetch(`/api/storefront/carts/${cart.id}/items/${primaryFee.id}`, {
+          method: 'PUT',
+          credentials: 'same-origin',
+          headers: {
+            Accept: 'application/json',
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            lineItem: {
+              productId: FEE_PRODUCT_ID,
+              quantity: desiredQuantity,
+            },
+          }),
+        });
+        globalSyncInProgress = false;
+        return true;
+      }
+
+      if (extraFees.length > 0) {
+        globalSyncInProgress = false;
+        return true;
+      }
+    }
+
+    log('Global sync: Cart fee state is correct');
+    globalSyncInProgress = false;
+    return false;
+  } catch (error) {
+    errorLog('Global sync error', error);
+    globalSyncInProgress = false;
+    return false;
+  }
 }
